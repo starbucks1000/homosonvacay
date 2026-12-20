@@ -1,12 +1,12 @@
 {
  "name": "Thailand After Dark",
  "short_name": "After Dark",
- "description": "Adults-only gay guide to Bangkok, Chiang Mai and Koh Samui",
+ "description": "Gay guide to Bangkok, Chiang Mai and Koh Samui",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#0e0a14",
- "theme_color": "#0e0a14",
+ "background_color": "#0b0d10",
+ "theme_color": "#0b0d10",
  "icons": [
   {
    "src": "icon-192.png",

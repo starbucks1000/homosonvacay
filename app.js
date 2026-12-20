@@ -32,14 +32,8 @@
   var st = { city: "bkk", tags: new Set(), minInt: 0, crowd: "any", mine: false, sort: "spicy", sel: null };
   var geo = { watch: null, pos: null, follow: false, first: true, lastList: null };
 
-  /* ---------- age gate ---------- */
-  var gate = $("#gate");
-  try { if (localStorage.getItem("tad.ok") === "1") gate.hidden = true; } catch (e) {}
-  $("#gateYes").onclick = function () { gate.hidden = true; try { localStorage.setItem("tad.ok", "1"); } catch (e) {} setTimeout(function () { map.invalidateSize(); fit(); }, 30); };
-  $("#gateNo").onclick = function () { $("#gateBye").hidden = false; };
-
   /* ---------- map ---------- */
-  var map = L.map("map", { zoomControl: false, minZoom: 4, maxZoom: 19, worldCopyJump: false }).setView([13.73, 100.53], 12);
+  var map = L.map("map", { zoomControl: false, minZoom: 4, maxZoom: 19, worldCopyJump: false, zoomSnap: 0.5 }).setView([13.73, 100.53], 12);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
@@ -111,7 +105,8 @@
     });
     $("#verdict").innerHTML = "<b>The honest verdict:</b> " + esc(C[st.city].verdict);
   }
-  function switchCity(k) { st.city = k; st.sel = null; closeSheet(); buildCityTabs(); buildPresets(); refresh(true); }
+  function goPreset(i) { var p = C[st.city].presets[i]; geo.follow = false; syncLocBtn(); map.setView([p.lat, p.lon], Math.floor(mppToZoom(p.lat, p.mpp) * 2) / 2, { animate: false }); renderPins(); }
+  function switchCity(k) { st.city = k; st.sel = null; closeSheet(); buildCityTabs(); buildPresets(); renderList(); map.invalidateSize(); goPreset(0); }
   function buildTagChips() {
     var h = "";
     Object.keys(TAGS).forEach(function (k) { h += '<button class="chip" data-t="' + k + '" style="--c:' + TAGS[k][1] + '" aria-pressed="' + st.tags.has(k) + '">' + TAGS[k][0] + "</button>"; });
@@ -137,7 +132,7 @@
     C[st.city].presets.forEach(function (p, i) { h += '<button data-p="' + i + '">' + esc(p.label) + "</button>"; });
     $("#presets").innerHTML = h;
     document.querySelectorAll("#presets button").forEach(function (b) {
-      b.onclick = function () { var p = C[st.city].presets[+b.dataset.p]; geo.follow = false; syncLocBtn(); map.setView([p.lat, p.lon], Math.round(mppToZoom(p.lat, p.mpp))); };
+      b.onclick = function () { goPreset(+b.dataset.p); };
     });
   }
 
@@ -177,7 +172,7 @@
 
     if (z >= 16) items.forEach(function (it) { cl.push({ x: it.x, y: it.y, items: [it] }); });
     else items.forEach(function (it) {
-      var c = cl.find(function (k) { return Math.hypot(k.x - it.x, k.y - it.y) < 30; });
+      var c = cl.find(function (k) { return Math.hypot(k.x - it.x, k.y - it.y) < 20; });
       if (c) { c.items.push(it); var n = c.items.length; c.x = (c.x * (n - 1) + it.x) / n; c.y = (c.y * (n - 1) + it.y) / n; }
       else cl.push({ x: it.x, y: it.y, items: [it] });
     });
@@ -213,7 +208,8 @@
       var v = c.items[0].v, isSel = v.id === st.sel;
       if (!isSel && z < 15) return;
       var nm = v.name.length > 24 ? v.name.slice(0, 23) + "\u2026" : v.name, w = nm.length * 6.6 + 8, x0 = c.x + 17, y0 = c.y - 8;
-      var clash = placed.some(function (q) { return x0 < q[0] + q[2] && x0 + w > q[0] && y0 < q[1] + q[3] && y0 + 16 > q[1]; });
+      var clash = placed.some(function (q) { return x0 < q[0] + q[2] && x0 + w > q[0] && y0 < q[1] + q[3] && y0 + 16 > q[1]; }) ||
+        singles.some(function (o) { return o !== c && x0 < o.x + 10 && x0 + w > o.x - 10 && y0 < o.y + 10 && y0 + 16 > o.y - 10; });
       if (clash && !isSel) return;
       placed.push([x0, y0, w, 16]);
       pinLayer.addLayer(L.marker([v.lat, v.lon], { icon: L.divIcon({ className: "lab", html: esc(nm), iconSize: null, iconAnchor: [-17, 9] }), interactive: false, keyboard: false, zIndexOffset: -100 }));
@@ -311,7 +307,7 @@
       '<p class="lede">' + esc(v.t) + "</p>" +
       '<div class="actions top"><a class="btn hot" href="' + gUrl(v) + '" target="_blank" rel="noopener">Walk there (Google)</a><a class="btn" href="' + aUrl(v) + '" target="_blank" rel="noopener">Apple Maps</a></div>' +
       "<h3>What really goes on</h3><p>" + esc(v.what) + "</p>" +
-      (v.raw ? '<h3>The raw details <span class="adult">18+</span></h3><p>' + esc(v.raw) + '</p><p class="fine">This describes how this kind of venue normally works. It is not an eyewitness report, and tonight\'s crowd will vary.</p>' : "") +
+      (v.raw ? '<h3>The raw details</h3><p>' + esc(v.raw) + '</p><p class="fine">This describes how this kind of venue normally works. It is not an eyewitness report, and tonight\'s crowd will vary.</p>' : "") +
       '<div class="gbu"><section style="--c:#4be38a"><h4>The good</h4>' + ul(v.good) + '</section><section style="--c:#ffb84d"><h4>The bad</h4>' + ul(v.bad) + '</section><section style="--c:#ff5a5f"><h4>The ugly</h4>' + ul(v.ugly) + "</section></div>" +
       "<h3>What the reviews say</h3><p>" + esc(v.rev) + (v.rate ? " <b>" + esc(v.rate) + "</b>" : "") + "</p>" +
       '<dl class="facts"><dt>Distance</dt><dd id="dDist">' + distHtml(v) + "</dd><dt>Hours</dt><dd>" + esc(v.hrs) + "</dd><dt>Cost</dt><dd>" + esc(v.cost) + "</dd><dt>Crowd</dt><dd><b>" + esc((CROWD[v.crowd] || CROWD.na)[0]) + "</b><br>" + esc(v.cn || "") + "</dd><dt>Map</dt><dd>" + esc(pin) + "</dd>" +
@@ -345,8 +341,8 @@
   function refresh(refit) { renderList(); if (refit) { map.invalidateSize(); fit(); } else renderPins(); }
   buildCityTabs(); buildTagChips(); buildPresets();
   window.addEventListener("resize", function () { map.invalidateSize(); });
-  renderList(); fit();
-  setTimeout(function () { map.invalidateSize(); fit(); }, 150);
+  renderList(); goPreset(0);
+  setTimeout(function () { map.invalidateSize(); goPreset(0); }, 150);
 
   /* test hook, harmless in normal use */
   window.__tad = { map: map, st: st, geo: geo };
