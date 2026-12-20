@@ -298,6 +298,14 @@
     if (centre && v && v.lat != null) { geo.follow = false; syncLocBtn(); map.setView([v.lat, v.lon], Math.max(map.getZoom(), 16), { animate: false }); }
     openSheet(v); renderPins();
   }
+  /* keep the sheet (and its Close bar) inside what Safari actually shows, not the taller layout viewport */
+  function fitSheet() {
+    var vv = window.visualViewport, sh = $("#sheet");
+    if (!vv || !sh || sh.hidden) return;
+    sh.style.maxHeight = Math.max(260, Math.round(vv.height - 110)) + "px";
+    sh.style.bottom = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) + "px";
+  }
+  if (window.visualViewport) { window.visualViewport.addEventListener("resize", fitSheet); window.visualViewport.addEventListener("scroll", fitSheet); }
   function closeSheet() { $("#sheet").hidden = true; $("#scrim").hidden = true; if (st.sel) { st.sel = null; renderPins(); } }
   $("#scrim").onclick = closeSheet;
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
@@ -323,7 +331,7 @@
       '<div class="actions top"><a class="btn hot" href="https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=' + gq + '" target="_blank" rel="noopener">Walk there (Google)</a><a class="btn" href="https://maps.apple.com/?dirflg=w&daddr=' + gq + '" target="_blank" rel="noopener">Apple Maps</a></div>' +
       '<dl class="facts"><dt>Distance</dt><dd>' + (d != null ? "<b>" + fmtD(d) + "</b> straight-line from you" : "Tap the locate button to see how far it is.") + "</dd><dt>Map</dt><dd>" + esc(h.prec === "user" ? PREC.user : "Pin is approximate (hotel listings give an address, not an exact point). Use Walk there for the real route, or pin it yourself when you arrive.") + "</dd></dl>" +
       '<div class="actions"><button class="btn" id="bPin">Pin it where I am standing</button>' + (store.pins[h.id] ? '<button class="btn" id="bUnpin">Reset pin</button>' : "") + "</div>";
-    var sh = $("#sheet"); sh.innerHTML = hs; sh.hidden = false; $("#scrim").hidden = false; sh.scrollTop = 0;
+    var sh = $("#sheet"); sh.innerHTML = hs; sh.hidden = false; $("#scrim").hidden = false; sh.scrollTop = 0; fitSheet();
     $("#sx").onclick = closeSheet;
     $("#bPin").onclick = function () {
       if (!geo.pos) { stat("Turn on your location first (the locate button), then pin it."); locate(); alert("Turn on location first, then tap this again when you are at the hotel."); return; }
@@ -355,7 +363,7 @@
       '<div class="actions"><button class="btn" id="bPin">Pin it where I am standing</button>' + (store.pins[v.id] ? '<button class="btn" id="bUnpin">Reset pin</button>' : "") + "</div>" +
       '<p class="fine">My pins are guesses. If one is off, stand at the door and tap Pin it. It is saved on this phone only.</p>' +
       '<h3>Your notes</h3><textarea id="note" placeholder="What it was really like, door fees, who to avoid, best night...">' + esc(store.notes[v.id] || "") + "</textarea>";
-    var sh = $("#sheet"); sh.innerHTML = h; sh.hidden = false; $("#scrim").hidden = false; sh.scrollTop = 0;
+    var sh = $("#sheet"); sh.innerHTML = h; sh.hidden = false; $("#scrim").hidden = false; sh.scrollTop = 0; fitSheet();
     $("#sx").onclick = closeSheet;
     $("#bFav").onclick = function (e) { store.fav[v.id] = !store.fav[v.id]; e.currentTarget.setAttribute("aria-pressed", !!store.fav[v.id]); save(); renderList(); renderPins(); };
     $("#bBeen").onclick = function (e) { store.been[v.id] = !store.been[v.id]; e.currentTarget.setAttribute("aria-pressed", !!store.been[v.id]); save(); };

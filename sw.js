@@ -1,5 +1,5 @@
 /* Keeps the app itself openable when the eSIM drops. Map tiles are left to the browser's own cache. */
-var V = "tad-shell-v4";
+var V = "tad-shell-v5";
 var SHELL = ["./", "index.html", "app.js", "data.js", "extra.js", "manifest.webmanifest", "vendor/leaflet/leaflet.js", "vendor/leaflet/leaflet.css", "icon-192.png", "icon-512.png", "icon-180.png"];
 self.addEventListener("install", function (e) { e.waitUntil(caches.open(V).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener("activate", function (e) {
