@@ -302,7 +302,7 @@
   function fitSheet() {
     var vv = window.visualViewport, sh = $("#sheet");
     if (!vv || !sh || sh.hidden) return;
-    sh.style.maxHeight = Math.max(260, Math.round(vv.height - 80)) + "px";
+    sh.style.maxHeight = Math.max(260, Math.round(vv.height - 65)) + "px";
     sh.style.bottom = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) + "px";
   }
   if (window.visualViewport) { window.visualViewport.addEventListener("resize", fitSheet); window.visualViewport.addEventListener("scroll", fitSheet); }
