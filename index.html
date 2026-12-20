@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thailand After Dark: Gay Guide (18+)</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#0e0a14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="After Dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<style>
+:root{--bg:#0e0a14;--panel:#181022;--panel2:#221733;--ink:#f4eefc;--mute:#a99bc0;--line:#34264a;--hot:#ff3d8b;--teal:#35e0c2;--amber:#ffb84d;--red:#ff5a5f;--ok:#4be38a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+a{color:var(--teal)}
+h1,h2,h3,h4{margin:0;line-height:1.2}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ AGE GATE ============ -->
+<style>
+#gate{position:fixed;inset:0;z-index:100;background:radial-gradient(120% 90% at 50% 0%,#3a1250 0%,#0e0a14 60%);display:flex;align-items:center;justify-content:center;padding:24px}
+#gate .box{max-width:420px;text-align:center}
+#gate .b18{display:inline-block;border:2px solid var(--hot);color:var(--hot);border-radius:50%;width:64px;height:64px;line-height:60px;font-weight:800;font-size:22px;margin-bottom:14px}
+#gate h1{font-size:28px;margin-bottom:10px}
+#gate p{color:var(--mute);margin:0 0 20px}
+#gate .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn{padding:12px 18px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);font-weight:600}
+.btn.hot{background:var(--hot);border-color:var(--hot);color:#16000a}
+</style>
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="box">
+    <div class="b18">18+</div>
+    <h1 id="gateTitle">Thailand After Dark</h1>
+    <p>An adults-only, sex-positive guide to gay bars, saunas, dark rooms and go-go venues in Bangkok, Chiang Mai and Koh Samui. The language is frank and there are no images. Enter only if you are 18 or older and happy with adult content.</p>
+    <div class="row">
+      <button class="btn hot" id="gateYes">I am 18+ and want in</button>
+      <button class="btn" id="gateNo">Leave</button>
+    </div>
+    <p id="gateBye" hidden style="margin-top:16px">Come back when you are 18.</p>
+  </div>
+</div>
+
+<!-- ============ HEADER ============ -->
+<style>
+header.top{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#1a0f27,#120b1c);border-bottom:1px solid var(--line);padding:10px 12px 8px}
+header.top .title{display:flex;align-items:baseline;gap:8px;justify-content:space-between}
+header.top h1{font-size:18px;letter-spacing:.2px}
+header.top h1 b{color:var(--hot)}
+header.top .age{font-size:11px;border:1px solid var(--hot);color:var(--hot);border-radius:6px;padding:1px 6px}
+nav.views{display:flex;gap:6px;margin-top:8px}
+nav.views button{flex:1;padding:8px 6px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--mute)}
+nav.views button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#16000a}
+</style>
+<header class="top">
+  <div class="title"><h1>Thailand <b>After Dark</b></h1><span class="age">18+ only</span></div>
+  <nav class="views" aria-label="Sections">
+    <button data-view="venues" aria-pressed="true">Venues</button>
+    <button data-view="safe" aria-pressed="false">Play safe</button>
+    <button data-view="gone" aria-pressed="false">Closed + sources</button>
+  </nav>
+</header>
+
+<main>
+<!-- ============ VENUES VIEW ============ -->
+<section id="v-venues">
+<style>
+.cities{display:flex;gap:6px;padding:10px 12px 0}
+.cities button{flex:1;padding:10px 6px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-weight:700}
+.cities button[aria-pressed=true]{background:var(--panel2);border-color:var(--teal);color:var(--teal)}
+.cities small{display:block;font-weight:500;color:var(--mute);font-size:11px}
+.verdict{margin:10px 12px 0;padding:10px 12px;background:var(--panel);border-left:3px solid var(--hot);border-radius:8px;color:#d8cceb;font-size:14px}
+.verdict b{color:var(--ink)}
+.note{margin:8px 12px 0;font-size:12px;color:var(--mute)}
+</style>
+<div class="cities" id="cityTabs"></div>
+<style>
+.filters{padding:10px 12px 0}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.chip{flex:0 0 auto;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:13px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--c,var(--hot));border-color:var(--c,var(--hot));color:#16000a;font-weight:700}
+.frow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px}
+select{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 9px;font:inherit;font-size:13px}
+</style>
+<div class="filters">
+  <div class="chips" id="tagChips" role="group" aria-label="Venue type"></div>
+  <div class="frow">
+    <select id="minInt" aria-label="Minimum heat"><option value="0">Any heat level</option><option value="1">Flirty and up</option><option value="2">Cruisy and up</option><option value="3">Full-on only</option></select>
+    <select id="crowd" aria-label="Crowd mix"><option value="any">Any crowd</option><option value="tf">Tourist-friendly (Western or mixed)</option><option value="thai">Mostly Thai / Asian</option></select>
+    <select id="sort" aria-label="Sort"><option value="spicy">Spiciest first</option><option value="near">Nearest to me</option><option value="az">A to Z</option></select>
+    <button class="chip" id="mineBtn" aria-pressed="false">My saved</button>
+  </div>
+</div>
+
+<style>
+.mapwrap{position:relative;margin:10px 12px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0b0711;height:clamp(320px,56vh,560px)}
+#map{position:relative;z-index:0;width:100%;height:100%;background:#0b0711}
+#map:not(.day) .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.7)}
+.mapctl{position:absolute;right:8px;top:8px;z-index:1000;display:flex;flex-direction:column;gap:6px}
+.mapctl button{width:40px;height:40px;border-radius:10px;background:rgba(24,16,34,.94);border:1px solid var(--line);font-size:20px;line-height:1}
+#locate[aria-pressed=mixed]{border-color:#4da3ff;color:#4da3ff}
+#locate[aria-pressed=true]{background:#2f7bff;border-color:#2f7bff;color:#fff}
+.mapbtns{position:absolute;left:8px;top:8px;z-index:1000;display:flex;gap:6px;flex-wrap:wrap;max-width:68%}
+.mapbtns button{padding:6px 10px;border-radius:999px;background:rgba(24,16,34,.94);border:1px solid var(--line);font-size:12px;font-weight:600}
+.maptiles{position:absolute;left:8px;bottom:26px;z-index:1000;padding:5px 10px;border-radius:999px;background:rgba(24,16,34,.94);border:1px solid var(--line);font-size:12px;font-weight:600}
+.leaflet-control-attribution{background:rgba(14,10,20,.85)!important;color:#a99bc0!important;font-size:10px!important}
+.leaflet-control-attribution a{color:#35e0c2!important}
+.legend{margin:6px 12px 0;font-size:11px;color:var(--mute);display:flex;gap:10px;flex-wrap:wrap}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px}
+.locstat{margin:6px 12px 0;padding:7px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:12.5px;color:#d8cceb}
+.pin,.cl,.me,.lab{background:none;border:0}
+.pin i{position:absolute;inset:5px;border-radius:50%;border:2px solid #0e0a14;box-shadow:0 0 0 1.5px rgba(255,255,255,.7),0 2px 6px rgba(0,0,0,.6)}
+.pin.sel i{inset:2px;border-width:3px}
+.pin.fav i{border-color:#ffb84d}
+.pin u{position:absolute;inset:0;border:1.5px dashed;border-radius:50%;text-decoration:none}
+.cl b{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:var(--hot);color:#16000a;font-size:14px;font-weight:800;border:2.5px solid #0e0a14;box-shadow:0 0 0 2px rgba(255,255,255,.65),0 2px 8px rgba(0,0,0,.6)}
+.lab{white-space:nowrap;font:700 11px/18px system-ui,-apple-system,sans-serif;color:#fff;text-shadow:-1px -1px 0 #0e0a14,1px -1px 0 #0e0a14,-1px 1px 0 #0e0a14,1px 1px 0 #0e0a14,0 0 5px #0e0a14;pointer-events:none}
+.me i{display:block;width:100%;height:100%;border-radius:50%;background:#2f7bff;border:3px solid #fff;box-shadow:0 0 0 0 rgba(47,123,255,.6),0 1px 6px rgba(0,0,0,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 14px rgba(47,123,255,0),0 1px 6px rgba(0,0,0,.6)}100%{box-shadow:0 0 0 0 rgba(47,123,255,0),0 1px 6px rgba(0,0,0,.6)}}
+.mapnote{margin:6px 12px 0;font-size:12px;color:var(--mute)}
+</style>
+<div class="mapwrap">
+  <div id="map" role="application" aria-label="Street map of venues. Drag to pan, pinch to zoom."></div>
+  <div class="mapbtns" id="presets"></div>
+  <div class="mapctl"><button id="locate" aria-pressed="false" aria-label="Show where I am" title="Where am I">&#9737;</button><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button><button id="zfit" aria-label="Fit all venues" style="font-size:13px">Fit</button></div>
+  <button class="maptiles" id="tiles">Day map</button>
+</div>
+<div class="legend" id="legend"></div>
+<div class="locstat" id="locStat">Tap the target button on the map to see where you are. Your location stays on your phone.</div>
+<div class="mapnote">Real street map from OpenStreetMap, so it needs your eSIM data. My pins are guesses (about 200 m, dashed ring means neighbourhood only), so use Walk there on a venue for the exact spot, or pin it yourself when you are standing at the door.</div>
+
+<div class="verdict" id="verdict"></div>
+<div class="note">Compiled 19 Dec 2026 from public guides. Venues close and move often, so check Facebook or Instagram before you go. Reviews are summarised from guides and listed ratings; add your own in each venue's notes.</div>
+
+<style>
+.listhead{display:flex;justify-content:space-between;align-items:baseline;padding:14px 12px 4px;color:var(--mute);font-size:13px}
+.card{display:flex;gap:10px;width:calc(100% - 24px);margin:6px 12px;padding:11px 12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;text-align:left;align-items:flex-start}
+.card:active{background:var(--panel2)}
+.card .pd{flex:0 0 12px;height:12px;border-radius:50%;margin-top:5px}
+.card .m{flex:1;min-width:0}
+.card b{font-size:15px}
+.card .sub{color:var(--mute);font-size:12.5px;margin-top:1px}
+.tg{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);margin:4px 4px 0 0;color:#d8cceb}
+.tg.heat{border-color:var(--hot);color:var(--hot)}
+.tg.ok{border-color:var(--ok);color:var(--ok)}
+.tg.warn{border-color:var(--amber);color:var(--amber)}
+.tg.warn2{border-color:var(--red);color:var(--red)}
+.tg.crowd.west{border-color:#7fb2ff;color:#7fb2ff}.tg.crowd.mix{border-color:#c3a6ff;color:#c3a6ff}.tg.crowd.thai{border-color:#7fe0a0;color:#7fe0a0}
+.card .star{color:var(--amber);font-size:16px}
+.card .rt{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.card .d{color:var(--teal);font-weight:700;font-size:13px;white-space:nowrap}
+.empty{padding:20px 12px;color:var(--mute);text-align:center}
+</style>
+<div class="listhead"><span id="count"></span><span id="nopin"></span></div>
+<div id="list"></div>
+<div style="height:40px"></div>
+</section>
+
+<!-- ============ PLAY SAFE VIEW ============ -->
+<section id="v-safe" hidden>
+<style>
+.pane{padding:12px}
+.pane h2{font-size:20px;margin:6px 0 4px}
+.pane h3{font-size:15px;margin:18px 0 6px;color:var(--teal)}
+.pane p,.pane li{color:#d8cceb}
+.pane ul{padding-left:18px;margin:6px 0}
+.pane li{margin:5px 0}
+.callout{background:var(--panel);border-left:3px solid var(--amber);border-radius:8px;padding:10px 12px;margin:10px 0;color:#e8def7}
+</style>
+<div class="pane">
+  <h2>Play safe</h2>
+  <p>Frank, practical and non-judgy. This is what the guides say, plus common-sense basics.</p>
+
+  <h3>Sexual health</h3>
+  <ul>
+    <li>Bangkok has dedicated sexual-health services for gay and bi men. GayOut lists SWING Thailand (Silom 64) for HIV and STI testing in a PrEP-friendly setting, and RSAT for HIV and sexual-health services.</li>
+    <li>Bring your own condoms, lube and PrEP supply. Do not assume every sauna or club stocks them.</li>
+    <li>Saunas run on towels, lockers and flip-flops. Leave valuables at your hotel and bring your own flip-flops.</li>
+  </ul>
+
+  <h3>Law and police</h3>
+  <ul>
+    <li>Police raids on parties and saunas happen, sometimes with urine tests. Carry nothing illegal.</li>
+    <li>Drug penalties are severe. GayOut's advice is to carry nothing at all.</li>
+    <li>Sex toys are still illegal under Thai law according to GayOut, so do not pack them.</li>
+    <li>Public sex in parks or toilets can bring a fine or worse. I have deliberately not mapped outdoor cruising spots. The Bangkok scene at Lumphini has faded and the park is patrolled.</li>
+    <li>Soi 2 in Silom usually checks ID at the entrance, and many clubs and saunas are 20+. Carry your passport or a photo of it.</li>
+    <li>Paid sex is officially illegal but widely tolerated in entertainment zones. Go-go bars themselves operate in those zones. It is a grey area, not a green light.</li>
+  </ul>
+
+  <h3>Go-go bars, money and scams</h3>
+  <ul>
+    <li>You sit, buy drinks (priced above normal), and watch. To leave with a dancer you pay a bar fine to the bar. Ask the drink price first and agree every term before you commit.</li>
+    <li>Leave immediately if anyone looks underage.</li>
+    <li>On Patpong, men with laminated menus and upstairs bars are the classic trap. Pick a street-level place yourself.</li>
+    <li>Fake police who demand cash on the spot exist. Real police give paperwork.</li>
+    <li>Be careful with bucket drinks and hot-headed bouncers.</li>
+  </ul>
+
+  <h3>Consent and manners</h3>
+  <ul>
+    <li>No means no, and silence is not yes. In a dark room, check in with touch and words.</li>
+    <li>No photos. Some go-go bars say so outright, and it is basic decency in a sauna.</li>
+    <li>Dancers and masseurs are workers. Tip, be polite, and respect a no.</li>
+  </ul>
+
+  <div class="callout">Spas vary a lot. Emerald Green on Samui is a properly licensed spa, while some Bangkok places blur the line between massage and more. Ask what is on offer and what it costs before you start.</div>
+</div>
+</section>
+
+<!-- ============ GONE + SOURCES VIEW ============ -->
+<section id="v-gone" hidden>
+<style>
+.gone{margin:6px 12px;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.gone b{color:var(--ink)} .gone small{color:var(--amber)}
+.srcs a{display:block;margin:5px 0}
+</style>
+<div class="pane">
+  <h2>Gone but still on Google</h2>
+  <p>Older guides still list these. Do not turn up and find a hole in the wall.</p>
+  <div id="goneList"></div>
+  <h3>Sources I used</h3>
+  <p>Descriptions are paraphrased from these public guides (dated 2026 where noted). Treat ratings as snapshots.</p>
+  <div class="srcs" id="srcList"></div>
+</div>
+</section>
+</main>
+
+<!-- ============ VENUE SHEET ============ -->
+<style>
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;max-height:86vh;overflow:auto;background:#150d20;border-top:2px solid var(--hot);border-radius:18px 18px 0 0;padding:14px 14px 40px;box-shadow:0 -10px 40px rgba(0,0,0,.6)}
+#sheet .x{position:absolute;right:10px;top:8px;width:36px;height:36px;border-radius:50%;background:var(--panel2);font-size:20px}
+#sheet h2{font-size:22px;padding-right:40px}
+#sheet .meta{color:var(--mute);font-size:13px;margin:2px 0 4px}
+#sheet .lede{font-size:16px;margin:10px 0}
+#sheet h3{font-size:13px;letter-spacing:.8px;text-transform:uppercase;color:var(--teal);margin:16px 0 4px}
+#sheet p{margin:4px 0;color:#e1d6f1}
+.gbu{display:grid;gap:8px;margin-top:12px}
+.gbu section{background:var(--panel);border-radius:10px;padding:8px 10px;border-left:3px solid var(--c)}
+.gbu h4{font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:var(--c);margin-bottom:2px}
+.gbu ul{margin:2px 0;padding-left:18px}
+.gbu li{margin:3px 0;color:#e1d6f1;font-size:14px}
+.facts{display:grid;grid-template-columns:80px 1fr;gap:4px 10px;margin:8px 0;font-size:14px}
+.facts dt{color:var(--mute)} .facts dd{margin:0;color:#e1d6f1}
+.src{font-size:12px;color:var(--mute);margin-top:10px}
+#sheet .adult{font-size:10px;border:1px solid var(--hot);color:var(--hot);border-radius:5px;padding:0 5px;margin-left:6px;vertical-align:middle}
+#sheet .fine{font-size:12px;color:var(--mute)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 8px}
+.actions .btn{padding:9px 12px;font-size:14px;text-decoration:none;color:var(--ink)}
+.actions.top{margin:10px 0 2px}
+.actions .btn.hot{color:#16000a}
+.actions .btn[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#16000a}
+#sheet textarea{width:100%;min-height:90px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:14px}
+</style>
+<div id="scrim" hidden></div>
+<div id="sheet" role="dialog" aria-modal="true" hidden></div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="data.js"></script>
+<script src="extra.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
