@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  var C = window.CITIES, V = window.VENUES, G = window.GONE, S = window.SOURCES;
+  var C = window.CITIES, V = window.VENUES, G = window.GONE, S = window.SOURCES, HT = window.HOTELS || [];
 
   var TAGS = {
     bar: ["Bars", "#ff6fb5"], club: ["Clubs", "#b07cff"], show: ["Shows", "#ff8fd0"], gogo: ["Go-go", "#ff9f43"],
@@ -28,6 +28,9 @@
     if (p && typeof p.lat === "number" && typeof p.lon === "number") { v.lat = p.lat; v.lon = p.lon; v.prec = "user"; }
     else { v.lat = o.lat; v.lon = o.lon; v.prec = o.prec; }
   }
+
+  HT.forEach(function (h) { orig[h.id] = { lat: h.lat, lon: h.lon, prec: h.prec }; applyPin(h); });
+  function hotelOf(city) { return HT.find(function (h) { return h.city === city; }); }
 
   var st = { city: "bkk", tags: new Set(), minInt: 0, crowd: "any", mine: false, sort: "spicy", sel: null };
   var geo = { watch: null, pos: null, follow: false, first: true, lastList: null };
@@ -214,6 +217,15 @@
       placed.push([x0, y0, w, 16]);
       pinLayer.addLayer(L.marker([v.lat, v.lon], { icon: L.divIcon({ className: "lab", html: esc(nm), iconSize: null, iconAnchor: [-17, 9] }), interactive: false, keyboard: false, zIndexOffset: -100 }));
     });
+
+    /* where we are staying: always on, never filtered or clustered */
+    HT.filter(function (h) { return h.city === st.city; }).forEach(function (h) {
+      var sel = st.sel === h.id;
+      if (sel) L.circle([h.lat, h.lon], { radius: h.prec === "area" ? 500 : (h.prec === "user" ? 15 : 150), color: "#ffffff", weight: 1.5, dashArray: "5 5", fillColor: "#3d9bff", fillOpacity: .1, interactive: false }).addTo(pinLayer);
+      var mk = L.marker([h.lat, h.lon], { icon: L.divIcon({ className: "hotel" + (sel ? " sel" : ""), html: "<i>H</i><span>" + esc(h.short) + "</span>", iconSize: [30, 30], iconAnchor: [15, 15] }), title: h.name, alt: h.name, zIndexOffset: 1200 });
+      mk.on("click", function () { select(h.id, false); });
+      pinLayer.addLayer(mk);
+    });
   }
   map.on("moveend zoomend", renderPins);
   map.on("dragstart", function () { if (geo.follow) { geo.follow = false; syncLocBtn(); } });
@@ -280,6 +292,8 @@
   /* ---------- selection and sheet ---------- */
   function select(id, centre) {
     st.sel = id;
+    var hh = HT.find(function (x) { return x.id === id; });
+    if (hh) { if (centre) map.setView([hh.lat, hh.lon], Math.max(map.getZoom(), 16), { animate: false }); openHotel(hh); renderPins(); return; }
     var v = V.find(function (x) { return x.id === id; });
     if (centre && v && v.lat != null) { geo.follow = false; syncLocBtn(); map.setView([v.lat, v.lon], Math.max(map.getZoom(), 16), { animate: false }); }
     openSheet(v); renderPins();
@@ -296,6 +310,29 @@
     var d = distTo(v);
     return d != null ? "<b>" + fmtD(d) + "</b> straight-line from you" : (v.lat == null ? "No pin yet. Use Pin it here when you find it." : "Tap the locate button to see how far it is.");
   }
+  function hotelRow(v) {
+    var h = hotelOf(v.city);
+    if (!h || v.lat == null) return "";
+    var d = hav(h.lat, h.lon, v.lat, v.lon);
+    return "<dt>From " + esc(h.short) + "</dt><dd><b>" + fmtD(d) + "</b> straight-line" + (h.prec === "user" && v.prec === "user" ? "" : ", roughly (pins are approximate)") + "</dd>";
+  }
+  function openHotel(h) {
+    var gq = h.prec === "user" ? h.lat + "," + h.lon : encodeURIComponent(h.name.replace(/ \(.*\)$/, "") + " " + C[h.city].name + " Thailand");
+    var d = distTo(h);
+    var hs = '<button class="x" id="sx" aria-label="Close">&times;</button><h2>' + esc(h.name) + '</h2><div class="meta">' + esc(h.addr) + " &middot; " + esc(C[h.city].name) + "</div>" +
+      '<div class="actions top"><a class="btn hot" href="https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=' + gq + '" target="_blank" rel="noopener">Walk there (Google)</a><a class="btn" href="https://maps.apple.com/?dirflg=w&daddr=' + gq + '" target="_blank" rel="noopener">Apple Maps</a></div>' +
+      '<dl class="facts"><dt>Distance</dt><dd>' + (d != null ? "<b>" + fmtD(d) + "</b> straight-line from you" : "Tap the locate button to see how far it is.") + "</dd><dt>Map</dt><dd>" + esc(h.prec === "user" ? PREC.user : "Pin is approximate (hotel listings give an address, not an exact point). Use Walk there for the real route, or pin it yourself when you arrive.") + "</dd></dl>" +
+      '<div class="actions"><button class="btn" id="bPin">Pin it where I am standing</button>' + (store.pins[h.id] ? '<button class="btn" id="bUnpin">Reset pin</button>' : "") + "</div>";
+    var sh = $("#sheet"); sh.innerHTML = hs; sh.hidden = false; $("#scrim").hidden = false; sh.scrollTop = 0;
+    $("#sx").onclick = closeSheet;
+    $("#bPin").onclick = function () {
+      if (!geo.pos) { stat("Turn on your location first (the locate button), then pin it."); locate(); alert("Turn on location first, then tap this again when you are at the hotel."); return; }
+      var a = Math.round(geo.pos.acc);
+      if (a > 60 && !confirm("Your GPS is only accurate to about " + a + " m right now. Pin it anyway?")) return;
+      store.pins[h.id] = { lat: geo.pos.lat, lon: geo.pos.lng }; applyPin(h); save(); renderList(); renderPins(); openHotel(h);
+    };
+    if ($("#bUnpin")) $("#bUnpin").onclick = function () { delete store.pins[h.id]; applyPin(h); save(); renderList(); renderPins(); openHotel(h); };
+  }
   function refreshSheetDist() { var el = $("#dDist"); var v = V.find(function (x) { return x.id === st.sel; }); if (el && v) el.innerHTML = distHtml(v); }
 
   function openSheet(v) {
@@ -310,7 +347,7 @@
       (v.raw ? '<h3>The raw details</h3><p>' + esc(v.raw) + '</p><p class="fine">This describes how this kind of venue normally works. It is not an eyewitness report, and tonight\'s crowd will vary.</p>' : "") +
       '<div class="gbu"><section style="--c:#4be38a"><h4>The good</h4>' + ul(v.good) + '</section><section style="--c:#ffb84d"><h4>The bad</h4>' + ul(v.bad) + '</section><section style="--c:#ff5a5f"><h4>The ugly</h4>' + ul(v.ugly) + "</section></div>" +
       "<h3>What the reviews say</h3><p>" + esc(v.rev) + (v.rate ? " <b>" + esc(v.rate) + "</b>" : "") + "</p>" +
-      '<dl class="facts"><dt>Distance</dt><dd id="dDist">' + distHtml(v) + "</dd><dt>Hours</dt><dd>" + esc(v.hrs) + "</dd><dt>Cost</dt><dd>" + esc(v.cost) + "</dd><dt>Crowd</dt><dd><b>" + esc((CROWD[v.crowd] || CROWD.na)[0]) + "</b><br>" + esc(v.cn || "") + "</dd><dt>Map</dt><dd>" + esc(pin) + "</dd>" +
+      '<dl class="facts"><dt>Distance</dt><dd id="dDist">' + distHtml(v) + "</dd>" + hotelRow(v) + "<dt>Hours</dt><dd>" + esc(v.hrs) + "</dd><dt>Cost</dt><dd>" + esc(v.cost) + "</dd><dt>Crowd</dt><dd><b>" + esc((CROWD[v.crowd] || CROWD.na)[0]) + "</b><br>" + esc(v.cn || "") + "</dd><dt>Map</dt><dd>" + esc(pin) + "</dd>" +
       (v.tips && v.tips.length ? "<dt>Tips</dt><dd>" + v.tips.map(esc).join(" &middot; ") + "</dd>" : "") + "</dl>" +
       '<div class="src">Sources: ' + v.src.map(esc).join(", ") + ". Check the venue's own page before you go.</div>" +
       '<div class="actions"><button class="btn" id="bFav" aria-pressed="' + !!store.fav[v.id] + '">&#9733; Save</button><button class="btn" id="bBeen" aria-pressed="' + !!store.been[v.id] + '">&#10003; Been</button>' +

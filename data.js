@@ -10,7 +10,8 @@ window.CITIES = {
     verdict: "The big one. Silom is the pink bubble: Soi 4 for bars, Soi 2 and 2/1 for clubs, Patpong 2 for go-go. The real play is in the saunas, which are cheap, huge and spread across the city. Outer-city venues are mostly Thai crowds, so you will be one of very few tourists.",
     presets: [
       { label: "Silom", lat: 13.7289, lon: 100.5331, mpp: 1.45 },
-      { label: "Ari / Saphan Khwai", lat: 13.7870, lon: 100.5470, mpp: 22 }
+      { label: "Ari / Saphan Khwai", lat: 13.7870, lon: 100.5470, mpp: 22 },
+      { label: "Hotel + Silom", lat: 13.7350, lon: 100.5475, mpp: 11 }
     ],
     features: [
       { k: "river", label: "Chao Phraya", at: [13.7500, 100.4905], pts: [[13.8200,100.5330],[13.8000,100.5250],[13.7900,100.5170],[13.7800,100.5090],[13.7700,100.4980],[13.7620,100.4890],[13.7500,100.4900],[13.7400,100.4960],[13.7300,100.5060],[13.7200,100.5110],[13.7080,100.5130],[13.6950,100.5200]] },
@@ -33,7 +34,8 @@ window.CITIES = {
     name: "Chiang Mai",
     verdict: "Small, friendly and local. A handful of cabaret and drag bars around the Night Bazaar, two classic saunas (one status disputed), and almost nothing after midnight. This is a chill-and-sauna city, not a dance-all-night one, and the cruising scene is thinner and shyer than Bangkok.",
     presets: [
-      { label: "Night Bazaar", lat: 18.7862, lon: 99.0038, mpp: 1.4 }
+      { label: "Night Bazaar", lat: 18.7862, lon: 99.0038, mpp: 1.4 },
+      { label: "My hotel", lat: 18.7831, lon: 98.9983, mpp: 2 }
     ],
     features: [
       { k: "moat", label: "Old City", at: [18.7878, 98.9945], pts: [[18.7955,98.9875],[18.7955,99.0010],[18.7800,99.0010],[18.7800,98.9875]] },
@@ -50,7 +52,8 @@ window.CITIES = {
     name: "Koh Samui",
     verdict: "The smallest and sleepiest of the three. No gay go-go bars, no real cruising venue, a short strip of host and cabaret bars near Chaweng Stadium, one excellent men-only spa and one men-only resort with a clothing-optional pool party. Go for the beach; treat nightlife as a bonus.",
     presets: [
-      { label: "North Chaweng", lat: 9.5441, lon: 100.0575, mpp: 1.5 }
+      { label: "North Chaweng", lat: 9.5441, lon: 100.0575, mpp: 1.5 },
+      { label: "Villa + Chaweng", lat: 9.5170, lon: 100.0585, mpp: 20 }
     ],
     features: [
       { k: "sea", label: "Gulf of Thailand", at: [9.5450, 100.0700], pts: [[9.5700,100.0690],[9.5600,100.0700],[9.5500,100.0690],[9.5400,100.0665],[9.5300,100.0655],[9.5200,100.0640],[9.5100,100.0620],[9.4950,100.0570],[9.4950,100.1100],[9.5700,100.1100]] },
@@ -547,4 +550,12 @@ window.SOURCES = [
   ["GayCities Bangkok bars","https://bangkok.gaycities.com/bars"],
   ["Dear Straight People Bangkok guide","https://dearstraightpeople.com/2024/11/07/2026-bangkok-gay-guide-new-clubs-bars/"],
   ["Culture Trip red light districts", "https://theculturetrip.com/asia/thailand/articles/a-guide-to-bangkoks-red-light-districts"]
+];
+
+/* Where we are staying. Pins are approximate (hotel listings give an address, not a surveyed point).
+   Use Pin it where I am standing in the hotel sheet to fix one when you arrive. */
+window.HOTELS = [
+  { id: "h-bkk", city: "bkk", name: "Nysa Bangkok (hotel)", short: "Nysa", addr: "73/7-8 Sukhumvit Soi 13, Khlong Toei Nuea, Watthana", lat: 13.7412, lon: 100.5572, prec: "area" },
+  { id: "h-cnx", city: "cnx", name: "InterContinental Mae Ping (hotel)", short: "InterContinental", addr: "153 Sridonchai Road, Chang Khlan", lat: 18.7831, lon: 98.9983, prec: "approx" },
+  { id: "h-usm", city: "usm", name: "Suan Kachamudee (villa)", short: "the villa", addr: "Chaweng Noi Hills, Bo Phut (Moo 3)", lat: 9.4902, lon: 100.0568, prec: "area" }
 ];
