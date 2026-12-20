@@ -16,8 +16,8 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
   /* ---------- saved state (stays on this device) ---------- */
-  var store = { fav: {}, been: {}, notes: {}, pins: {}, day: false };
-  try { var raw = localStorage.getItem("tad.v1"); if (raw) { var o = JSON.parse(raw); store.fav = o.fav || {}; store.been = o.been || {}; store.notes = o.notes || {}; store.pins = o.pins || {}; store.day = !!o.day; } } catch (e) {}
+  var store = { fav: {}, been: {}, notes: {}, pins: {}, no: {}, day: false };
+  try { var raw = localStorage.getItem("tad.v1"); if (raw) { var o = JSON.parse(raw); store.fav = o.fav || {}; store.been = o.been || {}; store.notes = o.notes || {}; store.pins = o.pins || {}; store.no = o.no || {}; store.day = !!o.day; } } catch (e) {}
   function save() { try { localStorage.setItem("tad.v1", JSON.stringify(store)); } catch (e) {} }
 
   /* user-set pins override my guessed coordinates; keep the originals so they can be reset */
@@ -32,7 +32,7 @@
   HT.forEach(function (h) { orig[h.id] = { lat: h.lat, lon: h.lon, prec: h.prec }; applyPin(h); });
   function hotelOf(city) { return HT.find(function (h) { return h.city === city; }); }
 
-  var st = { city: "bkk", tags: new Set(), minInt: 0, crowd: "any", mine: false, sort: "spicy", sel: null };
+  var st = { city: "bkk", tags: new Set(), minInt: 0, crowd: "any", mine: false, showNo: false, sort: "spicy", sel: null };
   var geo = { watch: null, pos: null, follow: false, first: true, lastList: null };
 
   /* ---------- map ---------- */
@@ -79,6 +79,7 @@
       if (st.crowd === "tf" && !(v.crowd === "west" || v.crowd === "mix")) return false;
       if (st.crowd === "thai" && v.crowd !== "thai") return false;
       if (st.mine && !(store.fav[v.id] || store.been[v.id])) return false;
+      if (!!store.no[v.id] !== st.showNo) return false;
       return true;
     });
     list.sort(function (a, b) {
@@ -128,6 +129,9 @@
     if (st.sort === "near" && !geo.pos) { stat("Sorting by distance needs your location. Finding you now."); locate(); }
     refresh(false);
   };
+  function noCount() { return cityVenues().filter(function (v) { return store.no[v.id]; }).length; }
+  function syncNoBtn() { var b = $("#noBtn"), n = noCount(); b.textContent = "Crossed off" + (n ? " (" + n + ")" : ""); b.setAttribute("aria-pressed", st.showNo); }
+  $("#noBtn").onclick = function () { st.showNo = !st.showNo; refresh(true); };
   $("#mineBtn").onclick = function (e) { st.mine = !st.mine; e.currentTarget.setAttribute("aria-pressed", st.mine); refresh(true); };
 
   function buildPresets() {
@@ -142,13 +146,13 @@
   /* ---------- list ---------- */
   function primary(v) { return TAGS[v.tags[0]][1]; }
   function renderList() {
-    var list = visible(), pins = pinned(list).length;
+    var list = visible(), pins = pinned(list).length; syncNoBtn();
     $("#count").textContent = list.length + " venue" + (list.length === 1 ? "" : "s") + " in " + C[st.city].name;
     $("#nopin").textContent = list.length - pins > 0 ? (list.length - pins) + " without a pin" : "";
-    if (!list.length) { $("#list").innerHTML = '<div class="empty">Nothing matches those filters.</div>'; return; }
+    if (!list.length) { $("#list").innerHTML = '<div class="empty">' + (st.showNo ? "Nothing crossed off yet. Open a venue and tap Cross it off." : "Nothing matches those filters.") + '</div>'; return; }
     $("#list").innerHTML = list.map(function (v) {
       var st_ = STATUS[v.status], d = distTo(v);
-      return '<button class="card" data-id="' + v.id + '"><span class="pd" style="background:' + primary(v) + '"></span><span class="m"><b>' + esc(v.name) +
+      return '<button class="card' + (store.no[v.id] ? " no" : "") + '" data-id="' + v.id + '"><span class="pd" style="background:' + primary(v) + '"></span><span class="m"><b>' + esc(v.name) +
         '</b><div class="sub">' + esc(v.area) + "</div>" +
         v.tags.map(function (t) { return '<span class="tg">' + TAGS[t][0] + "</span>"; }).join("") +
         '<span class="tg heat">' + HEAT[v.int] + '</span><span class="tg crowd ' + (CROWD[v.crowd] || CROWD.na)[1] + '">' + (CROWD[v.crowd] || CROWD.na)[0] + '</span><span class="tg ' + st_[1] + '">' + st_[0] + "</span></span>" +
@@ -163,7 +167,7 @@
   function renderPins() { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; paintPins(); }); }
 
   function pinIcon(v, isSel) {
-    var cls = "pin" + (isSel ? " sel" : "") + (store.fav[v.id] ? " fav" : ""), col = primary(v);
+    var cls = "pin" + (isSel ? " sel" : "") + (store.fav[v.id] ? " fav" : "") + (store.no[v.id] ? " no" : ""), col = primary(v);
     return L.divIcon({ className: cls, html: '<i style="background:' + col + '"></i>' + (v.prec === "area" ? '<u style="border-color:' + col + '"></u>' : ""), iconSize: [28, 28], iconAnchor: [14, 14] });
   }
 
@@ -360,12 +364,17 @@
       '<div class="src">Sources: ' + v.src.map(esc).join(", ") + ". Check the venue's own page before you go.</div>" +
       '<div class="actions"><button class="btn" id="bFav" aria-pressed="' + !!store.fav[v.id] + '">&#9733; Save</button><button class="btn" id="bBeen" aria-pressed="' + !!store.been[v.id] + '">&#10003; Been</button>' +
       (v.lat != null ? '<button class="btn" id="bMap">Show on map</button>' : "") + "</div>" +
+      '<div class="actions"><button class="btn" id="bNo">' + (store.no[v.id] ? "&#8617; Bring it back" : "&#10005; Cross it off, not for us") + "</button></div>" +
       '<div class="actions"><button class="btn" id="bPin">Pin it where I am standing</button>' + (store.pins[v.id] ? '<button class="btn" id="bUnpin">Reset pin</button>' : "") + "</div>" +
       '<p class="fine">My pins are guesses. If one is off, stand at the door and tap Pin it. It is saved on this phone only.</p>' +
       '<h3>Your notes</h3><textarea id="note" placeholder="What it was really like, door fees, who to avoid, best night...">' + esc(store.notes[v.id] || "") + "</textarea>";
     var sh = $("#sheet"); sh.innerHTML = h; sh.hidden = false; $("#scrim").hidden = false; sh.scrollTop = 0; fitSheet();
     $("#sx").onclick = closeSheet;
     $("#bFav").onclick = function (e) { store.fav[v.id] = !store.fav[v.id]; e.currentTarget.setAttribute("aria-pressed", !!store.fav[v.id]); save(); renderList(); renderPins(); };
+    $("#bNo").onclick = function () {
+      if (store.no[v.id]) delete store.no[v.id]; else store.no[v.id] = 1;
+      save(); closeSheet(); renderList(); renderPins();
+    };
     $("#bBeen").onclick = function (e) { store.been[v.id] = !store.been[v.id]; e.currentTarget.setAttribute("aria-pressed", !!store.been[v.id]); save(); };
     if ($("#bMap")) $("#bMap").onclick = function () { $("#sheet").hidden = true; $("#scrim").hidden = true; map.setView([v.lat, v.lon], Math.max(map.getZoom(), 17)); document.querySelector(".mapwrap").scrollIntoView({ behavior: "smooth", block: "center" }); renderPins(); };
     $("#bPin").onclick = function () {

@@ -75,6 +75,7 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
     <select id="crowd" aria-label="Crowd mix"><option value="any">Any crowd</option><option value="tf">Tourist-friendly (Western or mixed)</option><option value="thai">Mostly Thai / Asian</option></select>
     <select id="sort" aria-label="Sort"><option value="spicy">Spiciest first</option><option value="near">Nearest to me</option><option value="az">A to Z</option></select>
     <button class="chip" id="mineBtn" aria-pressed="false">My saved</button>
+    <button class="chip" id="noBtn" aria-pressed="false">Crossed off</button>
   </div>
 </div>
 
@@ -126,6 +127,10 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 .listhead{display:flex;justify-content:space-between;align-items:baseline;padding:14px 12px 4px;color:var(--mute);font-size:13px}
 .card{display:flex;gap:10px;width:calc(100% - 24px);margin:6px 12px;padding:11px 12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;text-align:left;align-items:flex-start}
 .card:active{background:var(--panel2)}
+.card.no b{text-decoration:line-through;color:var(--mute)}
+.card.no{opacity:.65}
+.pin.no i{background:#6b7480 !important;opacity:.75}
+.pin.no::after{content:"\00d7";position:absolute;inset:0;text-align:center;font:900 22px/28px system-ui,sans-serif;color:#fff;text-shadow:0 0 3px #000}
 .card .pd{flex:0 0 12px;height:12px;border-radius:50%;margin-top:5px}
 .card .m{flex:1;min-width:0}
 .card b{font-size:15px}
