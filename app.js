@@ -319,7 +319,7 @@
   function openHotel(h) {
     var gq = h.prec === "user" ? h.lat + "," + h.lon : encodeURIComponent(h.name.replace(/ \(.*\)$/, "") + " " + C[h.city].name + " Thailand");
     var d = distTo(h);
-    var hs = '<button class="x" id="sx" aria-label="Close">&times;</button><h2>' + esc(h.name) + '</h2><div class="meta">' + esc(h.addr) + " &middot; " + esc(C[h.city].name) + "</div>" +
+    var hs = '<div class="sbar"><span>Thailand <b>After Dark</b></span><button class="x" id="sx" aria-label="Close">&times;</button></div><h2>' + esc(h.name) + '</h2><div class="meta">' + esc(h.addr) + " &middot; " + esc(C[h.city].name) + "</div>" +
       '<div class="actions top"><a class="btn hot" href="https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=' + gq + '" target="_blank" rel="noopener">Walk there (Google)</a><a class="btn" href="https://maps.apple.com/?dirflg=w&daddr=' + gq + '" target="_blank" rel="noopener">Apple Maps</a></div>' +
       '<dl class="facts"><dt>Distance</dt><dd>' + (d != null ? "<b>" + fmtD(d) + "</b> straight-line from you" : "Tap the locate button to see how far it is.") + "</dd><dt>Map</dt><dd>" + esc(h.prec === "user" ? PREC.user : "Pin is approximate (hotel listings give an address, not an exact point). Use Walk there for the real route, or pin it yourself when you arrive.") + "</dd></dl>" +
       '<div class="actions"><button class="btn" id="bPin">Pin it where I am standing</button>' + (store.pins[h.id] ? '<button class="btn" id="bUnpin">Reset pin</button>' : "") + "</div>";
@@ -337,7 +337,7 @@
 
   function openSheet(v) {
     var s = STATUS[v.status], pin = v.lat == null ? "No pin: location not confirmed." : PREC[v.prec];
-    var h = '<button class="x" id="sx" aria-label="Close">&times;</button>' +
+    var h = '<div class="sbar"><span>Thailand <b>After Dark</b></span><button class="x" id="sx" aria-label="Close">&times;</button></div>' +
       "<h2>" + esc(v.name) + '</h2><div class="meta">' + esc(v.area) + " &middot; " + esc(C[v.city].name) + "</div>" +
       "<div>" + v.tags.map(function (t) { return '<span class="tg">' + TAGS[t][0] + "</span>"; }).join("") +
       '<span class="tg heat">' + HEAT[v.int] + '</span><span class="tg ' + s[1] + '">' + s[0] + "</span></div>" +
